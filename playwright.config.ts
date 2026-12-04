@@ -2,11 +2,12 @@ import dotenv from "dotenv"
 
 import { defineConfig, devices } from "@playwright/test"
 
-import { AI_MOCK_MODEL, AI_MOCK_PORT } from "./tests/e2e/helpers/ai-mock-server"
-
 // Load `.env` silently: the session helper and webServer both need
 // DATABASE_URL/AUTH_SECRET, but dotenv's default banner would dirty test output.
 dotenv.config({ quiet: true })
+
+const AI_MOCK_PORT = 4010
+const AI_MOCK_MODEL = "e2e-mock"
 
 // The AI generation E2E needs a mock OpenAI-compatible provider plus the
 // pg-boss worker running as separate processes; that setup is gated behind
