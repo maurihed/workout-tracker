@@ -6,10 +6,10 @@ import { describe, expect, it, vi } from "vitest"
 import { GenerateForm } from "@/features/ai/components/generate-form"
 import en from "@/i18n/messages/en.json"
 
-function renderForm(onSubmit = vi.fn()) {
+function renderForm(onSubmit = vi.fn(), models: readonly string[] = []) {
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <GenerateForm onSubmit={onSubmit} />
+      <GenerateForm models={models} onSubmit={onSubmit} />
     </NextIntlClientProvider>,
   )
   return { onSubmit }
@@ -185,5 +185,39 @@ describe("GenerateForm", () => {
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ personalize: false }),
     )
+  })
+
+  it("defaults to the first configured model and submits the selected one", async () => {
+    const user = userEvent.setup()
+    const { onSubmit } = renderForm(vi.fn(), [
+      "deepseek-flash",
+      "deepseek-v4-pro",
+    ])
+
+    const model = screen.getByLabelText(en.ai.form.model)
+    expect(model).toHaveValue("deepseek-flash")
+    expect(screen.getByText(en.ai.form.modelHint)).toBeInTheDocument()
+
+    await user.selectOptions(model, "deepseek-v4-pro")
+    await user.selectOptions(
+      screen.getByLabelText(en.ai.form.goal),
+      "build_muscle",
+    )
+    await user.selectOptions(
+      screen.getByLabelText(en.ai.form.experience),
+      "beginner",
+    )
+    await user.selectOptions(screen.getByLabelText(en.ai.form.daysPerWeek), "3")
+    await user.click(screen.getByRole("button", { name: en.ai.form.submit }))
+
+    expect(onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ model: "deepseek-v4-pro" }),
+    )
+  })
+
+  it("hides the model selector when only one model is configured", () => {
+    renderForm(vi.fn(), ["deepseek-flash"])
+
+    expect(screen.queryByLabelText(en.ai.form.model)).not.toBeInTheDocument()
   })
 })

@@ -120,6 +120,7 @@ describe("ai service", () => {
 
   afterEach(async () => {
     vi.clearAllMocks()
+    vi.unstubAllEnvs()
     await prisma.user.deleteMany({
       where: { email: { endsWith: "@ai-service-test.local" } },
     })
@@ -177,6 +178,48 @@ describe("ai service", () => {
       workSeconds: 40,
     })
     expect(result.customNames).toContain("Zzqx Wibbleflarp")
+  })
+
+  it("stores the selected model in the job input and records it on success", async () => {
+    vi.stubEnv("AI_BASE_URL", "https://api.deepseek.com")
+    vi.stubEnv("AI_MODEL", "deepseek-flash")
+    vi.stubEnv("AI_MODELS", "deepseek-flash,deepseek-v4-pro")
+
+    const user = await makeUser()
+    const job = await createJob(user.id, { ...INPUT, model: "deepseek-v4-pro" })
+
+    expect(job.input).toMatchObject({ model: "deepseek-v4-pro" })
+
+    await runJob(job.id, providerReturning(buildGeneratedRoutine()))
+
+    const stored = await prisma.aiJob.findUniqueOrThrow({
+      where: { id: job.id },
+    })
+    expect(stored.model).toBe("deepseek-v4-pro")
+  })
+
+  it("defaults to AI_MODEL when the input omits a model", async () => {
+    vi.stubEnv("AI_BASE_URL", "https://api.deepseek.com")
+    vi.stubEnv("AI_MODEL", "deepseek-flash")
+    vi.stubEnv("AI_MODELS", "deepseek-v4-pro")
+
+    const user = await makeUser()
+    const job = await createJob(user.id, INPUT)
+
+    expect(job.input).toMatchObject({ model: "deepseek-flash" })
+  })
+
+  it("rejects a model outside the configured list", async () => {
+    vi.stubEnv("AI_BASE_URL", "https://api.deepseek.com")
+    vi.stubEnv("AI_MODEL", "deepseek-flash")
+    vi.stubEnv("AI_MODELS", "deepseek-v4-pro")
+
+    const user = await makeUser()
+
+    await expect(
+      createJob(user.id, { ...INPUT, model: "gpt-4o-mini" }),
+    ).rejects.toMatchObject({ code: "validation_error" })
+    expect(queueMock.enqueueAiJob).not.toHaveBeenCalled()
   })
 
   it("repairs invalid output then falls back to the template", async () => {

@@ -233,6 +233,28 @@ describe("aiJobInputSchema", () => {
     })
     expect(result.success).toBe(false)
   })
+
+  it("accepts and trims an optional model id", () => {
+    const parsed = aiJobInputSchema.parse({
+      goal: "build_muscle",
+      experience: "beginner",
+      daysPerWeek: 3,
+      model: " deepseek-v4-pro ",
+    })
+
+    expect(parsed.model).toBe("deepseek-v4-pro")
+  })
+
+  it("rejects an empty model id", () => {
+    const result = aiJobInputSchema.safeParse({
+      goal: "build_muscle",
+      experience: "beginner",
+      daysPerWeek: 3,
+      model: "   ",
+    })
+
+    expect(result.success).toBe(false)
+  })
 })
 
 describe("aiJobInputSchema.personalize", () => {

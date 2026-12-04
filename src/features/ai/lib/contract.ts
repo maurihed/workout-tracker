@@ -80,6 +80,7 @@ export const aiJobInputSchema = z.object({
   gymProfile: z.enum(GYM_PROFILES).default("intermediate"),
   daysPerWeek: z.number().int().min(1).max(7),
   focus: z.string().trim().max(100).nullable().optional(),
+  model: z.string().trim().min(1).max(100).nullable().optional(),
   personalize: z.boolean().default(true),
 })
 

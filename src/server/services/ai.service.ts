@@ -23,6 +23,7 @@ import {
   type HistoryIndex,
 } from "@/features/ai/lib/history"
 import { filterCatalogEntriesForInput } from "@/features/ai/lib/gym-profile"
+import { defaultAiModel, isAllowedAiModel } from "@/features/ai/lib/models"
 import { PERSONALIZATION_VERSION, personalizeRoutine } from "@/features/ai/lib/personalize"
 import { PROMPT_VERSION, buildPrompt, type PromptCatalogEntry } from "@/features/ai/lib/prompt"
 import { AiUnavailableError, getProvider, type AiProvider } from "@/features/ai/lib/provider"
@@ -56,14 +57,22 @@ function toPromptCatalog(
     sourceId: string
     name: string
     primaryMuscles: string[]
-    equipment: string | null
+    secondaryMuscles: string[]
+    mechanic: string | null
+    force: string | null
+    level: string | null
+    category: string | null
   }[],
 ): PromptCatalogEntry[] {
   return entries.map((entry) => ({
     sourceId: entry.sourceId,
     name: entry.name,
     primaryMuscles: entry.primaryMuscles,
-    equipment: entry.equipment,
+    secondaryMuscles: entry.secondaryMuscles,
+    mechanic: entry.mechanic,
+    force: entry.force,
+    level: entry.level,
+    category: entry.category,
   }))
 }
 
@@ -170,6 +179,15 @@ export async function createJob(userId: string, input: unknown) {
     throw new ValidationError("Invalid AI job input", parsed.error.issues)
   }
 
+  if (parsed.data.model && !isAllowedAiModel(parsed.data.model)) {
+    throw new ValidationError("Unsupported AI model")
+  }
+
+  const requestedModel = parsed.data.model ?? defaultAiModel()
+  const jobInput = requestedModel
+    ? { ...parsed.data, model: requestedModel }
+    : parsed.data
+
   const rate = await consumeRateLimit({
     key: `ai:job:${userId}`,
     limit: AI_JOB_RATE_LIMIT,
@@ -184,7 +202,7 @@ export async function createJob(userId: string, input: unknown) {
     throw new RateLimitError("Daily AI generation limit reached")
   }
 
-  const job = await repo.createJob(userId, parsed.data as unknown as Prisma.InputJsonValue)
+  const job = await repo.createJob(userId, jobInput as unknown as Prisma.InputJsonValue)
   try {
     await enqueueAiJob(job.id)
   } catch (error) {
@@ -199,7 +217,10 @@ export async function createJob(userId: string, input: unknown) {
     }
     throw error
   }
-  logger.info({ event: "ai.job.created", userId, jobId: job.id }, "AI job created")
+  logger.info(
+    { event: "ai.job.created", userId, jobId: job.id, model: requestedModel },
+    "AI job created",
+  )
   return job
 }
 
@@ -285,10 +306,11 @@ export async function runJob(jobId: string, provider?: AiProvider): Promise<void
 
     let result: AiJobResult
     let model: string | null = null
+    const requestedModel = input.model ?? defaultAiModel()
 
     try {
-      const activeProvider = provider ?? getProvider()
-      model = process.env.AI_MODEL?.trim() || null
+      const activeProvider = provider ?? getProvider(requestedModel)
+      model = requestedModel
       const generated = await generateRoutine(activeProvider, input, promptCatalog, historySummary)
       const resolved = resolveExercises(generated, catalog)
       result = buildJobResult("ai", generated, resolved, historyIndex)

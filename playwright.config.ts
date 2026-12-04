@@ -2,6 +2,8 @@ import dotenv from "dotenv"
 
 import { defineConfig, devices } from "@playwright/test"
 
+import { AI_MOCK_MODEL, AI_MOCK_PORT } from "./tests/e2e/helpers/ai-mock-server"
+
 // Load `.env` silently: the session helper and webServer both need
 // DATABASE_URL/AUTH_SECRET, but dotenv's default banner would dirty test output.
 dotenv.config({ quiet: true })
@@ -53,6 +55,14 @@ export default defineConfig({
       FACEBOOK_CLIENT_ID: process.env.FACEBOOK_CLIENT_ID || "e2e-facebook-id",
       FACEBOOK_CLIENT_SECRET:
         process.env.FACEBOOK_CLIENT_SECRET || "e2e-facebook-secret",
+      ...(aiE2e
+        ? {
+            AI_BASE_URL: `http://127.0.0.1:${AI_MOCK_PORT}`,
+            AI_MODEL: AI_MOCK_MODEL,
+            AI_MODELS: AI_MOCK_MODEL,
+            AI_API_KEY: "e2e",
+          }
+        : {}),
     },
   },
   projects: [{ name: "chromium", use: { ...devices["Pixel 7"] } }],

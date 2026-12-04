@@ -52,10 +52,14 @@ the equivalent source-level scripts for local development.
      no-op (see `instrumentation-client.ts`).
    - AI routine generation uses DeepSeek: set
      `AI_BASE_URL="https://api.deepseek.com"`, `AI_MODEL="deepseek-flash"`, and
-     `AI_API_KEY` (the app and the worker both need them). DeepSeek's JSON
-     output mode is used with the schema embedded in the prompt. Leaving
-     `AI_BASE_URL` or `AI_MODEL` empty disables the provider and generation
-     falls back to the deterministic template.
+     `AI_API_KEY` (the app and the worker both need them). Optionally set
+     `AI_MODELS="deepseek-flash,deepseek-v4-pro"` on the web app to let users
+     choose the model in the generate form; the worker does not need `AI_MODELS`
+     because the selected model is stored on each job. `AI_MODEL` is the default
+     and is always included.
+     DeepSeek's JSON output mode is used with the schema embedded in the prompt.
+     Leaving `AI_BASE_URL` or `AI_MODEL` empty disables the provider and
+     generation falls back to the deterministic template.
 
 4. **Deploy flow**
    - Push to `main` → Coolify builds `runner` → starts the `runner` container,

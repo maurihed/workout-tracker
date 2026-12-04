@@ -321,4 +321,34 @@ describe("getProvider", () => {
 
     await expect(getProvider().generateJson("prompt", {})).rejects.toThrow(/timed out/i)
   })
+
+  it("uses the requested model override instead of the default", async () => {
+    vi.stubEnv("AI_BASE_URL", "https://api.deepseek.com")
+    vi.stubEnv("AI_MODEL", "deepseek-flash")
+    vi.stubEnv("AI_MODELS", "deepseek-flash,deepseek-v4-pro")
+    let body: Record<string, unknown> | undefined
+    server.use(
+      http.post(
+        "https://api.deepseek.com/chat/completions",
+        async ({ request }) => {
+          body = (await request.json()) as Record<string, unknown>
+          return HttpResponse.json({
+            choices: [{ message: { content: "{}" } }],
+          })
+        },
+      ),
+    )
+
+    await getProvider("deepseek-v4-pro").generateJson("prompt", {})
+
+    expect(body?.model).toBe("deepseek-v4-pro")
+  })
+
+  it("requires AI_MODEL even when AI_MODELS lists alternatives", () => {
+    vi.stubEnv("AI_BASE_URL", "https://api.deepseek.com")
+    vi.stubEnv("AI_MODEL", "")
+    vi.stubEnv("AI_MODELS", "deepseek-v4-pro")
+
+    expect(() => getProvider()).toThrow(AiUnavailableError)
+  })
 })

@@ -214,6 +214,8 @@
       },
       "daysPerWeek": "Days per week",
       "focus": "Focus (optional)",
+      "model": "AI model",
+      "modelHint": "Choose the model that writes your routine. Larger models can take longer.",
       "submit": "Generate routine",
       "personalize": "Use my training history",
       "personalizeHint": "Tunes recommended weights to your recent workouts."

@@ -214,6 +214,8 @@
       },
       "daysPerWeek": "Días por semana",
       "focus": "Enfoque (opcional)",
+      "model": "Modelo de IA",
+      "modelHint": "Elige el modelo que escribe tu rutina. Los modelos más grandes pueden tardar más.",
       "submit": "Generar rutina",
       "personalize": "Usar mi historial de entrenamiento",
       "personalizeHint": "Ajusta los pesos recomendados a tus entrenamientos recientes."

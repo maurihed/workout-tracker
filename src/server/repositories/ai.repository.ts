@@ -93,7 +93,18 @@ export function countRecentJobs(userId: string, since: Date) {
 export function listCatalogEntries() {
   return prisma.exercise.findMany({
     where: { isCustom: false },
-    select: { id: true, sourceId: true, name: true, primaryMuscles: true, equipment: true },
+    select: {
+      id: true,
+      sourceId: true,
+      name: true,
+      primaryMuscles: true,
+      secondaryMuscles: true,
+      equipment: true,
+      mechanic: true,
+      force: true,
+      level: true,
+      category: true,
+    },
     orderBy: { sourceId: "asc" },
   })
 }

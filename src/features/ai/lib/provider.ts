@@ -1,3 +1,5 @@
+import { readEnv } from "@/features/ai/lib/env"
+
 export class AiUnavailableError extends Error {
   constructor(message = "AI provider is not configured") {
     super(message)
@@ -24,13 +26,6 @@ function normalizeBaseUrl(baseUrl: string): string {
 
 function normalizeEnvBaseUrl(baseUrl: string): string {
   return baseUrl.replace(/\/+$/, "").replace(/\/v1$/i, "")
-}
-
-function readEnv(name: string): string | undefined {
-  const value = process.env[name]
-  if (value == null) return undefined
-  const trimmed = value.trim()
-  return trimmed.length > 0 ? trimmed : undefined
 }
 
 function readTimeoutMs(): number | undefined {
@@ -205,12 +200,14 @@ export function createOllamaProvider(config: ProviderConfig): AiProvider {
   }
 }
 
-export function getProvider(): AiProvider {
+export function getProvider(modelOverride?: string | null): AiProvider {
   const rawBaseUrl = readEnv("AI_BASE_URL")
-  const model = readEnv("AI_MODEL")
-  if (!rawBaseUrl || !model) {
+  const defaultModel = readEnv("AI_MODEL")
+  if (!rawBaseUrl || !defaultModel) {
     throw new AiUnavailableError()
   }
+
+  const model = modelOverride?.trim() || defaultModel
 
   const baseUrl = normalizeEnvBaseUrl(rawBaseUrl)
   const apiKey = readEnv("AI_API_KEY")

@@ -40,6 +40,8 @@ const REQUIRED = [
   "ai.form.gymProfiles.fully_equippedHint",
   "ai.form.daysPerWeek",
   "ai.form.focus",
+  "ai.form.model",
+  "ai.form.modelHint",
   "ai.form.submit",
   "ai.form.personalize",
   "ai.form.personalizeHint",

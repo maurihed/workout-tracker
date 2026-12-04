@@ -11,7 +11,7 @@ Next.js 16 (App Router) · TypeScript (strict) · Tailwind v4 · shadcn/ui · Pr
 ## Tooling
 
 - **Coding agent:** DeepSeek Harness (DSH) running the `deepseek-flash` model. Project skills live in `.dsh/skills/` and are discovered automatically; consult them for their domains.
-- **App AI provider:** DeepSeek at `https://api.deepseek.com` with `deepseek-flash`, configured through `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL`. The worker uses DeepSeek's JSON output mode (`response_format: { type: "json_object" }`); the prompt embeds the JSON schema. With `AI_BASE_URL` or `AI_MODEL` unset, generation falls back to the deterministic template.
+- **App AI provider:** DeepSeek at `https://api.deepseek.com`, defaulting to `deepseek-flash`, configured through `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` plus an optional comma-separated `AI_MODELS` allowlist (the generate form shows a picker when it has more than one model). The worker uses DeepSeek's JSON output mode (`response_format: { type: "json_object" }`); the prompt embeds the JSON schema. With `AI_BASE_URL` or `AI_MODEL` unset, generation falls back to the deterministic template.
 
 ## Conventions
 

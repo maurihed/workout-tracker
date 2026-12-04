@@ -34,9 +34,11 @@ const selectClass =
   "border-input bg-muted/40 focus-visible:border-ring focus-visible:ring-ring/50 h-11 w-full min-w-0 rounded-2xl border px-3 py-1 text-base outline-none focus-visible:ring-3 md:text-sm"
 
 export function GenerateForm({
+  models = [],
   onSubmit,
   isPending = false,
 }: {
+  models?: readonly string[]
   onSubmit: (input: AiJobInput) => void
   isPending?: boolean
 }) {
@@ -47,6 +49,8 @@ export function GenerateForm({
   const tLocations = useTranslations("ai.form.locations")
   const tGymProfiles = useTranslations("ai.form.gymProfiles")
 
+  const [defaultModel] = models
+
   const form = useForm<FormInput, unknown, FormOutput>({
     resolver: zodResolver(aiJobInputSchema),
     defaultValues: {
@@ -55,6 +59,7 @@ export function GenerateForm({
       equipment: [],
       daysPerWeek: 3,
       focus: null,
+      ...(defaultModel ? { model: defaultModel } : {}),
       personalize: true,
     },
   })
@@ -293,6 +298,27 @@ export function GenerateForm({
           })}
         />
       </div>
+
+      {models.length > 1 ? (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="ai-model">{t("model")}</Label>
+          <select
+            id="ai-model"
+            className={selectClass}
+            aria-describedby="ai-model-hint"
+            {...form.register("model")}
+          >
+            {models.map((model) => (
+              <option key={model} value={model}>
+                {model}
+              </option>
+            ))}
+          </select>
+          <p id="ai-model-hint" className="text-muted-foreground text-sm">
+            {t("modelHint")}
+          </p>
+        </div>
+      ) : null}
 
       <div className="flex flex-col gap-1">
         <label

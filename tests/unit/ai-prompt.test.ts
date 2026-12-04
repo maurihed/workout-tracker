@@ -7,6 +7,11 @@ const catalog = [
     sourceId: "Barbell_Squat",
     name: "Barbell Squat",
     primaryMuscles: ["quadriceps"],
+    secondaryMuscles: ["glutes", "lower back"],
+    mechanic: "compound",
+    force: "push",
+    level: "intermediate",
+    category: "strength",
   },
 ]
 
@@ -24,7 +29,7 @@ const input: AiJobInput = {
 describe("buildPrompt", () => {
   it("pins the JSON contract, forbids prose, and lists catalog ids", () => {
     const prompt = buildPrompt(input, catalog)
-    expect(PROMPT_VERSION).toBe("3")
+    expect(PROMPT_VERSION).toBe("4")
     expect(prompt).toMatch(/JSON only/i)
     expect(prompt).toContain("Barbell_Squat")
     expect(prompt).toMatch(/build_muscle/)
@@ -35,6 +40,32 @@ describe("buildPrompt", () => {
     const prompt = buildPrompt(input, catalog)
     expect(prompt).toContain("Barbell Squat")
     expect(prompt).toContain("quadriceps")
+  })
+
+  it("enriches each catalog line with mechanic, force, level, category and secondary muscles", () => {
+    const prompt = buildPrompt(input, catalog)
+    expect(prompt).toMatch(/\| compound \|/)
+    expect(prompt).toMatch(/\| strength \|/)
+    expect(prompt).toContain(
+      "primary: quadriceps; secondary: glutes, lower back",
+    )
+  })
+
+  it("gives goal- and experience-specific prescriptions", () => {
+    const prompt = buildPrompt(input, catalog)
+    expect(prompt).toMatch(/Hypertrophy: 3-4 sets of 6-12 reps/)
+    expect(prompt).toMatch(/Beginner: keep it simple/)
+  })
+
+  it("orders compounds first and forbids invented loads", () => {
+    const prompt = buildPrompt(input, catalog)
+    expect(prompt).toMatch(/Order exercises within a day/)
+    expect(prompt).toMatch(/targetWeightKg to null/)
+  })
+
+  it("asks for short day labels describing the split", () => {
+    const prompt = buildPrompt(input, catalog)
+    expect(prompt).toMatch(/short "label"/)
   })
 
   it("includes the schema summary and determinism guidance", () => {
@@ -50,7 +81,7 @@ describe("buildPrompt", () => {
   })
 
   it("bumps the prompt version", () => {
-    expect(PROMPT_VERSION).toBe("3")
+    expect(PROMPT_VERSION).toBe("4")
   })
 
   it("describes a home training place and its selected equipment", () => {
